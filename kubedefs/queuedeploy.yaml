@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-queue
+  labels:
+    app: opsledger-queue
+spec:
+  selector:
+    matchLabels:
+      app: opsledger-queue
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: opsledger-queue
+    spec:
+      containers:
+      - name: opsledger-queue
+        image: rabbitmq:3.13
+        ports:
+        - name: amqp
+          containerPort: 5672
+        env:
+        - name: RABBITMQ_DEFAULT_USER
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: rabbitmq-username
+        - name: RABBITMQ_DEFAULT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: rabbitmq-password

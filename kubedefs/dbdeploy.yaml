@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-db
+  labels:
+    app: opsledger-db
+spec:
+  selector:
+    matchLabels:
+      app: opsledger-db
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: opsledger-db
+    spec:
+      containers:
+      - name: opsledger-db
+        image: yuukiachmad/opsledger-db:latest
+        imagePullPolicy: Always
+        volumeMounts:
+        - mountPath: /var/lib/mysql
+          name: opsledger-db-data
+        ports:
+        - name: mysql
+          containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: mysql-root-password
+        - name: MYSQL_DATABASE
+          value: accounts
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: mysql-username
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: mysql-password
+      volumes:
+      - name: opsledger-db-data
+        persistentVolumeClaim:
+          claimName: opsledger-db-pvc
+
+      initContainers:
+      - name: init-db-data
+        image: busybox:1.36
+        command: ["sh", "-c", "rm -rf /var/lib/mysql/lost+found"]
+        volumeMounts:
+        - name: opsledger-db-data
+          mountPath: /var/lib/mysql

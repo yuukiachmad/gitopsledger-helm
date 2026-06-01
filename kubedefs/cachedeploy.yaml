@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-cache
+  labels:
+    app: opsledger-cache
+spec:
+  selector:
+    matchLabels:
+      app: opsledger-cache
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: opsledger-cache
+    spec:
+      containers:
+      - name: opsledger-cache
+        image: memcached:1.6
+        ports:
+        - name: memcached
+          containerPort: 11211

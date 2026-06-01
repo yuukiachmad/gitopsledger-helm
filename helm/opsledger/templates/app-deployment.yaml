@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-web
+  labels:
+    app: opsledger-web
+spec:
+  replicas: {{ .Values.app.replicas }}
+  selector:
+    matchLabels:
+      app: opsledger-web
+  template:
+    metadata:
+      labels:
+        app: opsledger-web
+    spec:
+{{- if .Values.dockerregistry.enabled }}
+      imagePullSecrets:
+        - name: opsledger-dockerregistry
+{{- end }}
+      containers:
+        - name: opsledger-web
+          image: "{{ .Values.app.image }}:{{ .Values.app.tag | default "latest" }}"
+          imagePullPolicy: Always
+          env:
+            - name: OPSLEDGER_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: mysql-username
+            - name: OPSLEDGER_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: mysql-password
+            - name: OPSLEDGER_RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: rabbitmq-username
+            - name: OPSLEDGER_RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: rabbitmq-password
+          ports:
+            - name: http
+              containerPort: {{ .Values.app.containerPort }}
+      initContainers:
+        - name: wait-for-db
+          image: "{{ .Values.initcontainers.image }}:{{ .Values.initcontainers.tag | default "latest" }}"
+          command: ["sh", "-c", "until nc -z opsledger-db {{ .Values.db.servicePort }}; do echo waiting for opsledger-db; sleep 2; done;"]
+        - name: wait-for-cache
+          image: "{{ .Values.initcontainers.image }}:{{ .Values.initcontainers.tag | default "latest" }}"
+          command: ["sh", "-c", "until nc -z opsledger-cache {{ .Values.memcached.servicePort }}; do echo waiting for opsledger-cache; sleep 2; done;"]
+        - name: wait-for-cache-standby
+          image: "{{ .Values.initcontainers.image }}:{{ .Values.initcontainers.tag | default "latest" }}"
+          command: ["sh", "-c", "until nc -z opsledger-cache-standby {{ .Values.memcached.servicePort }}; do echo waiting for opsledger-cache-standby; sleep 2; done;"]
+        - name: wait-for-queue
+          image: "{{ .Values.initcontainers.image }}:{{ .Values.initcontainers.tag | default "latest" }}"
+          command: ["sh", "-c", "until nc -z opsledger-queue {{ .Values.rabbitmq.servicePort }}; do echo waiting for opsledger-queue; sleep 2; done;"]

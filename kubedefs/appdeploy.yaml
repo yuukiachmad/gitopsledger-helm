@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-web
+  labels:
+    app: opsledger-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opsledger-web
+  template:
+    metadata:
+      labels:
+        app: opsledger-web
+    spec:
+      containers:
+      - name: opsledger-web
+        image: yuukiachmad/opsledger-web:latest
+        imagePullPolicy: Always
+        env:
+        - name: OPSLEDGER_DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: mysql-username
+        - name: OPSLEDGER_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: mysql-password
+        - name: OPSLEDGER_RABBITMQ_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: rabbitmq-username
+        - name: OPSLEDGER_RABBITMQ_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: opsledger-secret
+              key: rabbitmq-password
+        ports:
+        - name: http
+          containerPort: 8080
+      initContainers:
+      - name: wait-for-db
+        image: busybox:1.36
+        command: ["sh", "-c", "until nc -z opsledger-db 3306; do echo waiting for opsledger-db; sleep 2; done;"]
+      - name: wait-for-cache
+        image: busybox:1.36
+        command: ["sh", "-c", "until nc -z opsledger-cache 11211; do echo waiting for opsledger-cache; sleep 2; done;"]
+      - name: wait-for-cache-standby
+        image: busybox:1.36
+        command: ["sh", "-c", "until nc -z opsledger-cache-standby 11211; do echo waiting for opsledger-cache-standby; sleep 2; done;"]
+      - name: wait-for-queue
+        image: busybox:1.36
+        command: ["sh", "-c", "until nc -z opsledger-queue 5672; do echo waiting for opsledger-queue; sleep 2; done;"]
+      - name: wait-for-search
+        image: busybox:1.36
+        command: ["sh", "-c", "until nc -z opsledger-search 9300; do echo waiting for opsledger-search; sleep 2; done;"]

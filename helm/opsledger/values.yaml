@@ -1,0 +1,52 @@
+app:
+  image: yuukiachmad/opsledger-web
+  tag: latest
+  replicas: 1
+  containerPort: 8080
+  servicePort: 8080
+
+db:
+  image: yuukiachmad/opsledger-db
+  tag: latest
+  replicas: 1
+  containerPort: 3306
+  servicePort: 3306
+  storageClass: gp2
+  storageSize: 3Gi
+  defaultUser: opsledger
+
+memcached:
+  image: memcached
+  tag: latest
+  replicas: 1
+  containerPort: 11211
+  servicePort: 11211
+
+rabbitmq:
+  image: rabbitmq
+  tag: latest
+  replicas: 1
+  containerPort: 5672
+  servicePort: 5672
+  defaultUser: opsledger
+
+initcontainers:
+  image: busybox
+  tag: latest
+
+ingress:
+  enabled: true
+  host: opsledger.yuukiachmad.xyz
+  servicePort: 8080
+
+secrets:
+  mysqlRootPassword: opsledgerrootpass
+  mysqlPassword: opsledgerdbpass
+  rabbitmqPassword: opsledgerqueuepass
+
+dockerregistry:
+  enabled: false
+  server: ""
+  username: ""
+  password: ""
+  email: ""

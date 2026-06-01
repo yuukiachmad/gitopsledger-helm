@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-cache
+  labels:
+    app: opsledger-cache
+spec:
+  replicas: {{ .Values.memcached.replicas }}
+  selector:
+    matchLabels:
+      app: opsledger-cache
+  template:
+    metadata:
+      labels:
+        app: opsledger-cache
+    spec:
+      containers:
+        - name: opsledger-cache
+          image: "{{ .Values.memcached.image }}:{{ .Values.memcached.tag | default "latest" }}"
+          ports:
+            - name: memcached
+              containerPort: {{ .Values.memcached.containerPort }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-cache-standby
+  labels:
+    app: opsledger-cache-standby
+spec:
+  replicas: {{ .Values.memcached.replicas }}
+  selector:
+    matchLabels:
+      app: opsledger-cache-standby
+  template:
+    metadata:
+      labels:
+        app: opsledger-cache-standby
+    spec:
+      containers:
+        - name: opsledger-cache-standby
+          image: "{{ .Values.memcached.image }}:{{ .Values.memcached.tag | default "latest" }}"
+          ports:
+            - name: memcached
+              containerPort: {{ .Values.memcached.containerPort }}

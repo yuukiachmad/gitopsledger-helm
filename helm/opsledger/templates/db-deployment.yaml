@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-db
+  labels:
+    app: opsledger-db
+spec:
+  replicas: {{ .Values.db.replicas }}
+  selector:
+    matchLabels:
+      app: opsledger-db
+  template:
+    metadata:
+      labels:
+        app: opsledger-db
+    spec:
+{{- if .Values.dockerregistry.enabled }}
+      imagePullSecrets:
+        - name: opsledger-dockerregistry
+{{- end }}
+      containers:
+        - name: opsledger-db
+          image: "{{ .Values.db.image }}:{{ .Values.db.tag | default "latest" }}"
+          imagePullPolicy: Always
+          volumeMounts:
+            - mountPath: /var/lib/mysql
+              name: opsledger-db-data
+          ports:
+            - name: mysql
+              containerPort: {{ .Values.db.containerPort }}
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: mysql-root-password
+            - name: MYSQL_DATABASE
+              value: accounts
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: mysql-username
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opsledger-secret
+                  key: mysql-password
+      volumes:
+        - name: opsledger-db-data
+          persistentVolumeClaim:
+            claimName: opsledger-db-pvc
+      initContainers:
+        - name: init-db-data
+          image: "{{ .Values.initcontainers.image }}:{{ .Values.initcontainers.tag | default "latest" }}"
+          command: ["sh", "-c", "rm -rf /var/lib/mysql/lost+found"]
+          volumeMounts:
+            - name: opsledger-db-data
+              mountPath: /var/lib/mysql

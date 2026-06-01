@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsledger-cache-standby
+  labels:
+    app: opsledger-cache-standby
+spec:
+  selector:
+    matchLabels:
+      app: opsledger-cache-standby
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: opsledger-cache-standby
+    spec:
+      containers:
+      - name: opsledger-cache-standby
+        image: memcached:1.6
+        ports:
+        - name: memcached
+          containerPort: 11211
