@@ -1,6 +1,6 @@
 app:
   image: 170940374358.dkr.ecr.ap-southeast-3.amazonaws.com/opsledgerappimg
-  tag: b59ec42a5ae17d30b103c95a8e3cf299dbff1723
+  tag: 73ebc68ffc295bbc1b11d46b61eb2f1e9fcf2107
   replicas: 1
   containerPort: 8080
   servicePort: 8080
