@@ -1,10 +1,9 @@
 app:
-  image: yuukiachmad/opsledger-web
-  tag: latest
+  image: 170940374358.dkr.ecr.ap-southeast-3.amazonaws.com/opsledgerappimg
+  tag: b59ec42a5ae17d30b103c95a8e3cf299dbff1723
   replicas: 1
   containerPort: 8080
   servicePort: 8080
-
 db:
   image: yuukiachmad/opsledger-db
   tag: latest
@@ -14,14 +13,12 @@ db:
   storageClass: gp2
   storageSize: 3Gi
   defaultUser: opsledger
-
 memcached:
   image: memcached
   tag: latest
   replicas: 1
   containerPort: 11211
   servicePort: 11211
-
 rabbitmq:
   image: rabbitmq
   tag: latest
@@ -29,21 +26,17 @@ rabbitmq:
   containerPort: 5672
   servicePort: 5672
   defaultUser: opsledger
-
 initcontainers:
   image: busybox
   tag: latest
-
 ingress:
   enabled: true
   host: opsledger.yuukiachmad.xyz
   servicePort: 8080
-
 secrets:
   mysqlRootPassword: opsledgerrootpass
   mysqlPassword: opsledgerdbpass
   rabbitmqPassword: opsledgerqueuepass
-
 dockerregistry:
   enabled: false
   server: ""
