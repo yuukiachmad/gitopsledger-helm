@@ -5,8 +5,8 @@ app:
   containerPort: 8080
   servicePort: 8080
 db:
-  image: yuukiachmad/opsledger-db
-  tag: latest
+  image: 170940374358.dkr.ecr.ap-southeast-3.amazonaws.com/opsledgerdbimg
+  tag: b59ec42a5ae17d30b103c95a8e3cf299dbff1723
   replicas: 1
   containerPort: 3306
   servicePort: 3306
@@ -33,6 +33,7 @@ ingress:
   enabled: true
   host: opsledger.yuukiachmad.xyz
   servicePort: 8080
+  certificateArn: arn:aws:acm:ap-southeast-3:170940374358:certificate/45dc294b-a02d-4110-b6f3-5e6f7ae8f1f8
 secrets:
   mysqlRootPassword: opsledgerrootpass
   mysqlPassword: opsledgerdbpass
