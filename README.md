@@ -10,10 +10,20 @@ Kubernetes manifests used by the GitOps project.
 ```text
 helm/opsledger/        Helm chart for the OpsLedger application stack
 kubedefs/              Standalone Kubernetes manifests
+argocd/                Argo CD AppProject and Application manifests
+docs/                  GitOps deployment notes and screenshot evidence
 ```
 
 The Helm chart is the preferred deployment path. The `kubedefs/` manifests are
 kept as standalone Kubernetes definitions for reference or manual deployment.
+
+## Documentation
+
+Additional deployment notes and screenshot evidence is available in
+[`docs/`](docs/):
+
+- [`docs/gitops-deployment.md`](docs/gitops-deployment.md) - Helm values, Argo CD bootstrap, image update flow, and verification steps
+- [`docs/screenshots/`](docs/screenshots/) - Helm values update and Argo CD screenshot evidence
 
 ## What the Helm Chart Deploys
 
@@ -80,6 +90,19 @@ helm upgrade --install opsledger helm/opsledger \
   --create-namespace \
   -f values-prod.yaml
 ```
+
+## Deploy with Argo CD
+
+Apply the Argo CD project and application manifests after Argo CD is installed
+in the EKS cluster:
+
+```sh
+kubectl apply -f argocd/projects/opsledger-project.yaml
+kubectl apply -f argocd/apps/opsledger-app.yaml
+```
+
+The Argo CD application tracks `helm/opsledger` from the `main` branch and
+syncs into the `opsledger` namespace.
 
 ## Verify the Deployment
 
